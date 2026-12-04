@@ -1,0 +1,20 @@
+عزم (Azm) - NOTICE
+==================
+
+This app is a modified version of "Habit Tracker" by BodhiProtocol
+https://github.com/BodhiProtocol/habit-tracker
+Copyright (c) 2026 BodhiProtocol
+Licensed under the MIT License (see LICENSE, unchanged).
+
+Changes made in Azm (derivative work, 2026):
+ 1. Arabic UI, right-to-left layout, Arabic-Indic digits, Arabic dates.
+ 2. New name, icon, manifest (manifest.webmanifest) and Arabic description.
+ 3. English motivational quotes with named authors replaced by original unattributed Arabic sayings.
+ 4. Habit names are escaped before display (the original inserted them as raw HTML) and inline onclick handlers replaced by event listeners.
+ 5. Zoom is no longer blocked (user-scalable=no removed).
+ 6. Deleting a habit also removes its history; stats ignore deleted habits; streak and best-streak computed per day from real data.
+ 7. Per-habit streak, keyboard access, confirm-before-delete.
+ 8. JSON backup and restore of local data (new).
+ 9. Service worker rewritten: versioned cache, "new version" prompt, offline fallback.
+10. PNG icons added; the install tip and footer text rewritten in Arabic; the BodhiProtocol footer link removed from the UI (credit kept here and in LICENSE).
+11. Storage keys renamed (azm_*), so data from the original app is not shared.

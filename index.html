@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عزم – متتبع العادات اليومية بدون إنترنت</title>
+  <meta name="description" content="عزم: تطبيق مجاني لتتبع عاداتك اليومية بسلسلة أيام متواصلة وإحصاءات أسبوعية. يعمل بدون إنترنت وبياناتك تبقى على جهازك." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#1D9E75" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="عزم" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root {
+      --green: #1D9E75;
+      --green-light: #e8f7f2;
+      --green-mid: #a8ddc9;
+      --bg: #f2f4f3;
+      --surface: #ffffff;
+      --border: #e4e8e6;
+      --text: #1a2420;
+      --muted: #8a9e96;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Segoe UI', Tahoma, 'Noto Naskh Arabic', 'Noto Sans Arabic', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+      padding-bottom: 110px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--green);
+      padding: 52px 22px 20px;
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .greeting  { font-size: 22px; font-weight: 600; color: #fff; }
+    .date-chip  { font-size: 12px; color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.15); padding: 4px 10px; border-radius: 20px; }
+    .subtext   { font-size: 13px; color: rgba(255,255,255,0.75); margin-bottom: 12px; }
+    .prog-wrap { background: rgba(255,255,255,0.25); border-radius: 6px; height: 7px; overflow: hidden; }
+    .prog-fill { height: 100%; background: #fff; border-radius: 6px; transition: width 0.4s ease; }
+
+    /* ── Stats ── */
+    .stats { display: flex; gap: 10px; padding: 16px 16px 0; }
+    .stat  {
+      flex: 1; background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 8px; text-align: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .stat-num   { font-size: 20px; font-weight: 600; color: var(--text); }
+    .stat-label { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* ── Section label ── */
+    .section-label { font-size: 11px; font-weight: 600; color: var(--muted);  padding: 20px 16px 10px; }
+
+    /* ── Habit cards ── */
+    .habits { padding: 0 16px; display: flex; flex-direction: column; gap: 10px; }
+
+    .habit-card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 14px 12px;
+      display: flex; align-items: center; gap: 12px;
+      cursor: pointer; user-select: none;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border-inline-start: 4px solid var(--border);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .habit-card:active { transform: scale(0.98); box-shadow: none; }
+    .habit-card.done   { border-inline-start-color: var(--green); }
+
+    .check {
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 2.5px solid var(--border); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 15px; transition: all 0.2s;
+      background: var(--bg);
+    }
+    .check.done { background: var(--green); border-color: var(--green); color: #fff; }
+
+    .habit-emoji { font-size: 22px; flex-shrink: 0; }
+    .habit-info  { flex: 1; min-width: 0; }
+    .habit-name  { font-size: 15px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .habit-name.done { color: var(--muted); text-decoration: line-through; }
+
+    .week-track { display: flex; gap: 5px; margin-top: 8px; align-items: center; }
+    .day-col    { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .day-label  { font-size: 9px; color: var(--muted); }
+    .day-dot    { width: 8px; height: 8px; border-radius: 50%; }
+    .day-dot.g  { background: var(--green); }
+    .day-dot.e  { background: var(--border); }
+
+    .del-btn { font-size: 18px; color: #ccc; padding: 6px 4px; line-height: 1; flex-shrink: 0; }
+    .del-btn:hover { color: #e74c3c; }
+
+    /* ── Quote ── */
+    .quote-card {
+      margin: 16px 16px 0;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      border-inline-start: 4px solid var(--green);
+    }
+    .quote-text   { font-size: 13px; color: var(--text); line-height: 1.6;  }
+    .quote-author { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    /* ── Empty state ── */
+    .empty      { text-align: center; padding: 64px 24px; color: var(--muted); }
+    .empty-icon { font-size: 52px; margin-bottom: 14px; }
+    .empty-text { font-size: 15px; line-height: 1.7; }
+
+    /* ── All done banner ── */
+    .all-done {
+      margin: 0 16px; background: var(--green-light);
+      border-radius: var(--radius); padding: 14px 18px;
+      display: flex; align-items: center; gap: 12px;
+      border: 1px solid var(--green-mid);
+    }
+    .all-done-text { font-size: 14px; color: var(--green); font-weight: 500; }
+
+    /* ── FAB ── */
+    .fab {
+      position: fixed; bottom: 28px; inset-inline-end: 22px;
+      width: 58px; height: 58px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      font-size: 30px; border: none; cursor: pointer;
+      box-shadow: 0 4px 16px rgba(29,158,117,0.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+    }
+
+    /* ── Modal ── */
+    .overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.45); z-index: 200;
+      align-items: flex-end;
+    }
+    .overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: 22px 22px 0 0;
+      padding: 8px 20px 48px; width: 100%;
+    }
+    .modal-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 20px; }
+    .modal-title  { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+    .modal input  {
+      width: 100%; padding: 13px 14px;
+      border: 1.5px solid var(--border); border-radius: var(--radius);
+      font-size: 16px; font-family: inherit;
+      background: var(--bg); color: var(--text);
+      margin-bottom: 16px; outline: none;
+    }
+    .modal input:focus { border-color: var(--green); }
+    .emoji-label  { font-size: 12px; color: var(--muted); margin-bottom: 10px;  }
+    .emoji-grid   { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .emoji-opt    {
+      width: 46px; height: 46px; border-radius: 12px;
+      border: 2px solid transparent; background: var(--bg);
+      font-size: 22px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.12s;
+    }
+    .emoji-opt.sel { border-color: var(--green); background: var(--green-light); transform: scale(1.1); }
+    .modal-btn {
+      width: 100%; padding: 15px;
+      background: var(--green); color: #fff;
+      border: none; border-radius: var(--radius);
+      font-size: 16px; font-weight: 600; cursor: pointer;
+      
+    }
+
+    .install-tip {
+      margin: 16px 16px 0;
+      background: #fffbea;
+      border: 1px solid #f0c040;
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .install-tip-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .install-tip-text { font-size: 12px; color: #7a6000; line-height: 1.6; }
+    .install-tip-text strong { font-weight: 600; display: block; margin-bottom: 2px; color: #5a4500; }
+    .install-tip-close {
+      margin-inline-start: auto; font-size: 16px; color: #c9a800;
+      background: none; border: none; cursor: pointer; padding: 0 2px; flex-shrink: 0;
+    }
+
+    footer { text-align: center; font-size: 11px; color: #bbb; padding: 24px; }
+    footer a { color: #38BDF8; text-decoration: none; }
+  
+    .tools{display:flex;gap:8px;padding:14px 16px 0}
+    .tools button{flex:1;padding:10px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);font:inherit;font-size:13px;color:var(--text);cursor:pointer}
+    .tools button:active{background:var(--green-light)}
+    .toast{position:fixed;bottom:100px;inset-inline:16px;margin:auto;max-width:360px;background:#1a2420;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;text-align:center;z-index:300;display:none}
+    .upd{position:fixed;top:0;inset-inline:0;background:#1a2420;color:#fff;font-size:14px;padding:10px;text-align:center;z-index:400;display:none;cursor:pointer}
+    button{font-family:inherit}
+    .streak-mini{font-size:11px;color:var(--muted);margin-top:4px}
+</style>
+</head>
+<body>
+<div class="upd" id="upd" role="button">نسخة جديدة متاحة، اضغط للتحديث</div>
+<header>
+  <div class="header-top">
+    <div class="greeting" id="greeting"></div>
+    <div class="date-chip" id="date-chip"></div>
+  </div>
+  <div class="subtext" id="subtext"></div>
+  <div class="prog-wrap"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="s-streak">🔥 ٠</div><div class="stat-label">أيام متواصلة</div></div>
+  <div class="stat"><div class="stat-num" id="s-week">✅ ٠٪</div><div class="stat-label">هذا الأسبوع</div></div>
+  <div class="stat"><div class="stat-num" id="s-best">🏆 ٠</div><div class="stat-label">أفضل سلسلة</div></div>
+</div>
+
+<div id="quote-card" class="quote-card"></div>
+
+<div class="install-tip" id="install-tip">
+  <span class="install-tip-icon">📲</span>
+  <div class="install-tip-text">
+    <strong>أضِف عزم إلى الشاشة الرئيسية</strong>
+    آيفون: سفاري ← مشاركة ← إضافة إلى الشاشة الرئيسية<br>
+    أندرويد: كروم ← القائمة (⋮) ← تثبيت التطبيق
+  </div>
+  <button class="install-tip-close" onclick="dismissInstallTip()" aria-label="إغلاق">×</button>
+</div>
+<div class="section-label">عادات اليوم</div>
+<div id="all-done-banner"></div>
+<div class="habits" id="list"></div>
+
+<div class="tools">
+  <button onclick="exportData()">⬇️ نسخة احتياطية</button>
+  <button onclick="document.getElementById('imp').click()">⬆️ استعادة نسخة</button>
+  <input id="imp" type="file" accept="application/json,.json" style="display:none" />
+</div>
+<footer>بياناتك تبقى على جهازك فقط · يعمل بدون إنترنت</footer>
+
+<div class="toast" id="toast" role="status"></div>
+<button class="fab" onclick="openModal()" aria-label="عادة جديدة">+</button>
+
+<div class="overlay" id="overlay" onclick="overlayClick(event)">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="عادة جديدة">
+    <div class="modal-handle"></div>
+    <div class="modal-title">عادة جديدة</div>
+    <input id="h-name" type="text" placeholder="مثال: مشي الصباح" maxlength="40" />
+    <div class="emoji-label">اختر أيقونة</div>
+    <div class="emoji-grid" id="emoji-grid"></div>
+    <button class="modal-btn" onclick="saveHabit()">إضافة العادة</button>
+  </div>
+</div>
+
+<script>
+const QUOTES = [
+  "الاستمرار الصغير كل يوم أقوى من الحماس الكبير مرة واحدة.",
+  "لا تنتظر الدافع، ابدأ بخطوة صغيرة وسيأتي بعدها.",
+  "عادة واحدة ثابتة خير من عشر عادات تتوقف بعد أسبوع.",
+  "أنت اليوم ما تكرره كل يوم.",
+  "يوم ناقص لا يلغي السلسلة كلها، عُد غدًا وأكمل.",
+  "التقدم البطيء يظل تقدمًا.",
+  "ابدأ بدقيقتين فقط، والباقي يسهل.",
+  "اجعل العادة سهلة وواضحة وستستمر.",
+  "الانتظام أهم من الكمال.",
+  "كل علامة صح هي صوت لك: أنا شخص ملتزم.",
+  "خطوة اليوم تصنع عادة الغد.",
+  "ما تفعله كل يوم يهم أكثر مما تفعله أحيانًا.",
+  "اربط عادتك الجديدة بعادة تفعلها أصلًا.",
+  "صحتك رأس مالك، فاستثمر فيها كل يوم.",
+  "ابدأ من حيث أنت، بما عندك.",
+  "لا تقارن بداياتك بنهايات غيرك."
+];
+const EMOJIS = ['🏃','📚','💧','🧘','💪','😴','✍️','🎯','🧹','🌿','☀️','🎵','🚶','💊','🚴','🍎','📝','🧠','❤️','🥗'];
+const DAY_LABELS = ['أحد','اثن','ثلا','أرب','خمي','جمع','سبت'];
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let selEmoji = EMOJIS[0];
+
+function read(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? fb : v; } catch (e) { return fb; } }
+const getHabits = () => { const h = read('azm_habits', []); return Array.isArray(h) ? h : []; };
+const getLogs = () => { const l = read('azm_logs', {}); return l && typeof l === 'object' && !Array.isArray(l) ? l : {}; };
+const setHabits = h => localStorage.setItem('azm_habits', JSON.stringify(h));
+const setLogs = l => localStorage.setItem('azm_logs', JSON.stringify(l));
+
+function dateKey(d) {
+  d = d || new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+function toast(msg) {
+  const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block';
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 2600);
+}
+// count of today's completed habits that still exist
+function doneOn(key, ids, logs) { const l = logs[key] || []; return ids.filter(i => l.includes(i)).length; }
+
+function toggle(id) {
+  const logs = getLogs(), t = dateKey();
+  if (!logs[t]) logs[t] = [];
+  const i = logs[t].indexOf(id);
+  i === -1 ? logs[t].push(id) : logs[t].splice(i, 1);
+  setLogs(logs); render();
+}
+function remove(id) {
+  const h = getHabits().find(x => x.id === id);
+  if (!h || !confirm('حذف العادة "' + h.name + '" وسجلها؟')) return;
+  setHabits(getHabits().filter(x => x.id !== id));
+  const logs = getLogs();
+  Object.keys(logs).forEach(k => { logs[k] = logs[k].filter(i => i !== id); if (!logs[k].length) delete logs[k]; });
+  setLogs(logs); render();
+}
+
+function getStreak() {
+  const habits = getHabits(); if (!habits.length) return 0;
+  const ids = habits.map(h => h.id), logs = getLogs();
+  let streak = 0; const d = new Date();
+  if (doneOn(dateKey(d), ids, logs) < ids.length) d.setDate(d.getDate() - 1);
+  while (streak < 3650) {
+    if (doneOn(dateKey(d), ids, logs) >= ids.length) { streak++; d.setDate(d.getDate() - 1); } else break;
+  }
+  return streak;
+}
+function getBest() {
+  const habits = getHabits(); if (!habits.length) return 0;
+  const ids = habits.map(h => h.id), logs = getLogs();
+  const keys = Object.keys(logs).sort(); if (!keys.length) return 0;
+  let best = 0, cur = 0;
+  const d = new Date(keys[0] + 'T12:00:00'); const end = new Date();
+  while (d <= end) { if (doneOn(dateKey(d), ids, logs) >= ids.length) { cur++; best = Math.max(best, cur); } else cur = 0; d.setDate(d.getDate() + 1); }
+  return best;
+}
+function getWeekly() {
+  const habits = getHabits(); if (!habits.length) return 0;
+  const ids = habits.map(h => h.id), logs = getLogs();
+  let done = 0; const total = ids.length * 7;
+  for (let i = 0; i < 7; i++) { const d = new Date(); d.setDate(d.getDate() - i); done += doneOn(dateKey(d), ids, logs); }
+  return Math.round(done / total * 100);
+}
+function getLast7(id) {
+  const logs = getLogs();
+  return Array.from({length: 7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return (logs[dateKey(d)] || []).includes(id); });
+}
+function habitStreak(id) {
+  const logs = getLogs(); let s = 0; const d = new Date();
+  if (!(logs[dateKey(d)] || []).includes(id)) d.setDate(d.getDate() - 1);
+  while (s < 3650 && (logs[dateKey(d)] || []).includes(id)) { s++; d.setDate(d.getDate() - 1); }
+  return s;
+}
+
+function dismissInstallTip() { localStorage.setItem('azm_tip_off', '1'); document.getElementById('install-tip').style.display = 'none'; }
+if (localStorage.getItem('azm_tip_off')) document.getElementById('install-tip').style.display = 'none';
+
+function getDailyQuote() {
+  const now = new Date();
+  const day = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  return QUOTES[day % QUOTES.length];
+}
+
+function render() {
+  const habits = getHabits(), ids = habits.map(h => h.id);
+  const done = doneOn(dateKey(), ids, getLogs());
+  const doneList = getLogs()[dateKey()] || [];
+  const hour = new Date().getHours();
+  const greet = hour < 12 ? 'صباح الخير' : hour < 17 ? 'نهارك سعيد' : 'مساء الخير';
+  const dateLabel = new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('greeting').textContent = greet + ' 👋';
+  document.getElementById('date-chip').textContent = dateLabel;
+  document.getElementById('subtext').textContent = habits.length ? 'أنجزت ' + ar(done) + ' من ' + ar(habits.length) + ' عادات اليوم' : 'اضغط + لإضافة أول عادة';
+  document.getElementById('prog').style.width = habits.length ? Math.round(done / habits.length * 100) + '%' : '0%';
+  document.getElementById('quote-card').innerHTML = '<div class="quote-text">«' + esc(getDailyQuote()) + '»</div>';
+  document.getElementById('s-streak').textContent = '🔥 ' + ar(getStreak());
+  document.getElementById('s-week').textContent = '✅ ' + ar(getWeekly()) + '٪';
+  document.getElementById('s-best').textContent = '🏆 ' + ar(getBest());
+  const allDone = habits.length > 0 && done >= habits.length;
+  document.getElementById('all-done-banner').innerHTML = allDone ? '<div class="all-done" style="margin-bottom:10px"><span style="font-size:24px">🎉</span><div class="all-done-text">أنجزت كل عادات اليوم، أحسنت!</div></div>' : '';
+  const list = document.getElementById('list');
+  if (!habits.length) { list.innerHTML = '<div class="empty"><div class="empty-icon">🎯</div><div class="empty-text">لا توجد عادات بعد.<br>اضغط + لإضافة أول عادة.</div></div>'; return; }
+  const dayLabels = Array.from({length: 7}, (_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); return DAY_LABELS[d.getDay()]; });
+  list.innerHTML = habits.map(h => {
+    const isDone = doneList.includes(h.id);
+    const track = getLast7(h.id).map((d, i) => '<div class="day-col"><div class="day-label">' + dayLabels[i] + '</div><div class="day-dot ' + (d ? 'g' : 'e') + '"></div></div>').join('');
+    const hs = habitStreak(h.id);
+    return '<div class="habit-card ' + (isDone ? 'done' : '') + '" data-id="' + esc(h.id) + '" role="button" tabindex="0" aria-pressed="' + isDone + '">' +
+      '<div class="check ' + (isDone ? 'done' : '') + '">' + (isDone ? '✓' : '') + '</div>' +
+      '<div class="habit-emoji">' + esc(h.emoji) + '</div>' +
+      '<div class="habit-info"><div class="habit-name ' + (isDone ? 'done' : '') + '">' + esc(h.name) + '</div>' +
+      '<div class="week-track">' + track + '</div>' + (hs > 1 ? '<div class="streak-mini">🔥 ' + ar(hs) + ' يوم متواصل</div>' : '') + '</div>' +
+      '<button class="del-btn" data-del="' + esc(h.id) + '" aria-label="حذف">×</button></div>';
+  }).join('');
+}
+document.getElementById('list').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]'); if (del) { e.stopPropagation(); remove(del.dataset.del); return; }
+  const c = e.target.closest('.habit-card'); if (c) toggle(c.dataset.id);
+});
+document.getElementById('list').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('habit-card')) { e.preventDefault(); toggle(e.target.dataset.id); }
+});
+
+function buildGrid() {
+  document.getElementById('emoji-grid').innerHTML = EMOJIS.map(e => '<button class="emoji-opt ' + (e === selEmoji ? 'sel' : '') + '" data-e="' + e + '">' + e + '</button>').join('');
+}
+document.getElementById('emoji-grid').addEventListener('click', e => { const b = e.target.closest('[data-e]'); if (b) { selEmoji = b.dataset.e; buildGrid(); } });
+function openModal() {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('h-name').value = ''; buildGrid();
+  setTimeout(() => document.getElementById('h-name').focus(), 100);
+}
+function overlayClick(e) { if (e.target === document.getElementById('overlay')) document.getElementById('overlay').classList.remove('open'); }
+function saveHabit() {
+  const name = document.getElementById('h-name').value.trim();
+  if (!name) { document.getElementById('h-name').focus(); return; }
+  const habits = getHabits();
+  habits.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, emoji: selEmoji });
+  setHabits(habits);
+  document.getElementById('overlay').classList.remove('open'); render();
+}
+document.getElementById('h-name').addEventListener('keydown', e => { if (e.key === 'Enter') saveHabit(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('overlay').classList.remove('open'); });
+
+function exportData() {
+  const data = JSON.stringify({ app: 'azm', v: 1, habits: getHabits(), logs: getLogs() });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+  a.download = 'azm-backup-' + dateKey() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast('تم حفظ النسخة الاحتياطية');
+}
+document.getElementById('imp').addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const o = JSON.parse(r.result);
+      if (!o || o.app !== 'azm' || !Array.isArray(o.habits) || typeof o.logs !== 'object') throw 0;
+      const habits = o.habits.filter(h => h && typeof h.id === 'string' && typeof h.name === 'string').map(h => ({ id: h.id, name: h.name.slice(0, 40), emoji: typeof h.emoji === 'string' ? h.emoji.slice(0, 8) : '🎯' }));
+      if (!confirm('استبدال بياناتك الحالية بالنسخة (' + ar(habits.length) + ' عادات)؟')) return;
+      const logs = {}; Object.keys(o.logs).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(o.logs[k])) logs[k] = o.logs[k].filter(x => typeof x === 'string'); });
+      setHabits(habits); setLogs(logs); render(); toast('تمت الاستعادة');
+    } catch (err) { toast('ملف غير صالح'); }
+  };
+  r.readAsText(f);
+});
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    const show = () => { const u = document.getElementById('upd'); u.style.display = 'block'; u.onclick = () => { reg.waiting && reg.waiting.postMessage('skip'); }; };
+    if (reg.waiting && navigator.serviceWorker.controller) show();
+    reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(); }); });
+  }).catch(() => {});
+  let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rl) { rl = true; location.reload(); } });
+}
+render();
+</script>
+</body>
+</html>
