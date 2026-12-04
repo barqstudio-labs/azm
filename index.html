@@ -451,12 +451,13 @@ document.getElementById('imp').addEventListener('change', e => {
 });
 
 if ('serviceWorker' in navigator) {
+  const hadCtl = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const show = () => { const u = document.getElementById('upd'); u.style.display = 'block'; u.onclick = () => { reg.waiting && reg.waiting.postMessage('skip'); }; };
+    const show = () => { const u = document.getElementById('upd'); u.style.display = 'block'; u.onclick = () => { u.style.display = 'none'; reg.waiting && reg.waiting.postMessage('skip'); }; };
     if (reg.waiting && navigator.serviceWorker.controller) show();
     reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) show(); }); });
   }).catch(() => {});
-  let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!rl) { rl = true; location.reload(); } });
+  let rl = false; navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadCtl && !rl) { rl = true; location.reload(); } });
 }
 render();
 </script>
