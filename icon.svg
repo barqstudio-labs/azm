@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="100" fill="#1D9E75"/><circle cx="256" cy="256" r="154" fill="none" stroke="#fff" stroke-width="28"/><path d="M190 256l50 52 82-102" fill="none" stroke="#fff" stroke-width="33" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="عزم">
+  <defs>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#01764c"/>
+      <stop offset="1" stop-color="#00492c"/>
+    </linearGradient>
+  </defs>
+  <rect width="32" height="32" rx="9" fill="url(#t)"/>
+  <g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" transform="translate(16 16) scale(0.87) translate(-16 -16)">
+    <path d="M16 4.8c4.6 4.4 8.4 7.6 8.4 12.6a8.4 8.4 0 0 1-16.8 0c0-2.6 1.2-4.6 2.9-6.6 1.6-1.9 3.4-3.4 5.5-6z" fill="#fff" stroke="none"/>
+    <path d="M16 15.4c2.1 2 3.7 3.4 3.7 5.6a3.7 3.7 0 0 1-7.4 0c0-1.1.5-2 1.2-2.9.7-.9 1.6-1.6 2.5-2.7z" fill="#00361f" stroke="none"/>
+
+  </g>
+</svg>
