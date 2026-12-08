@@ -3,6 +3,11 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+  # the icon job commits with the built-in token, which does not start a run,
+  # so deploy explicitly when it finishes
+  workflow_run:
+    workflows: ["icons"]
+    types: [completed]
 permissions:
   contents: write
   pages: write
