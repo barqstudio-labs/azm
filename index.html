@@ -385,6 +385,7 @@ body { padding: 0 0 var(--s-12); background: var(--bg); }
 .main { display: grid; gap: var(--s-4); min-width: 0; }
 .rail { display: grid; gap: var(--s-4); align-content: start; }
 @media (min-width: 1024px) {
+  .install-tip { margin-bottom: 0; }
   .shell { grid-template-columns: minmax(0, 1fr) var(--rail); align-items: start; gap: var(--s-8); padding: var(--s-6) var(--s-8) var(--s-10); }
   .main { grid-column: 1; grid-row: 1; }
   .rail { grid-column: 2; grid-row: 1; position: sticky; top: 76px; }
@@ -516,7 +517,7 @@ body { padding: 0 0 var(--s-12); background: var(--bg); }
   .modal-handle { display: none; }
 }
 
-.install-tip { display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3); background: var(--warn-soft); border: 1px solid var(--warn-line); border-radius: var(--r-lg); }
+.install-tip { margin-bottom: calc(56px + var(--s-5)); display: flex; gap: var(--s-2); align-items: flex-start; padding: var(--s-3); background: var(--warn-soft); border: 1px solid var(--warn-line); border-radius: var(--r-lg); }
 .install-tip-icon { color: var(--warn); flex: 0 0 auto; margin-top: 1px; }
 .install-tip-text { font-size: var(--t-12); color: var(--warn); line-height: var(--lh-snug); }
 .install-tip-text strong { display: block; margin-bottom: 2px; font-weight: 600; }
@@ -868,6 +869,20 @@ document.getElementById('imp').addEventListener('change', e => {
   var hs = getHabits(), changed = false;
   hs.forEach(function (h) { if (ICONS.indexOf(h.icon) === -1) { h.icon = iconOf(h); changed = true; } });
   if (changed) setHabits(hs);
+})();
+
+/* ---- install tip: dismissible, and gone once you have a habit ---- */
+function dismissInstallTip() {
+  try { localStorage.setItem('azm_install_tip', '1'); } catch (e) {}
+  var t = document.getElementById('install-tip');
+  if (t) t.remove();
+}
+(function () {
+  var t = document.getElementById('install-tip');
+  if (!t) return;
+  var dismissed = false;
+  try { dismissed = localStorage.getItem('azm_install_tip') === '1'; } catch (e) {}
+  if (dismissed || getHabits().length > 0) t.remove();
 })();
 
 if ('serviceWorker' in navigator) {
