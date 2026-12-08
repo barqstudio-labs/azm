@@ -834,7 +834,7 @@ document.getElementById('imp').addEventListener('change', e => {
       const o = JSON.parse(r.result);
       if (!o || o.app !== 'azm' || !Array.isArray(o.habits) || typeof o.logs !== 'object') throw 0;
       const habits = o.habits.filter(h => h && typeof h.id === 'string' && typeof h.name === 'string').map(h => ({ id: h.id, name: h.name.slice(0, 40), icon: typeof h.icon === 'string' ? h.icon : (EMOJI_MAP[typeof h.emoji === 'string' ? h.emoji : ''] || 'i-target') }));
-      if (!confirm('استبدال بياناتك الحالية بالنسخة (' + ar(habits.length) + ' عادات)؟')) return;
+      if (!confirm('استبدال بياناتك الحالية بالنسخة (' + (habits.length === 1 ? 'عادة واحدة' : habits.length === 2 ? 'عادتين' : habits.length <= 10 ? ar(habits.length) + ' عادات' : ar(habits.length) + ' عادة') + ')؟')) return;
       const logs = {}; Object.keys(o.logs).forEach(k => { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(o.logs[k])) logs[k] = o.logs[k].filter(x => typeof x === 'string'); });
       setHabits(habits); setLogs(logs); render(); toast('تمت الاستعادة');
     } catch (err) { toast('ملف غير صالح'); }
