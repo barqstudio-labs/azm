@@ -18,3 +18,5 @@ Changes made in Azm (derivative work, 2026):
  9. Service worker rewritten: versioned cache, "new version" prompt, offline fallback.
 10. PNG icons added; the install tip and footer text rewritten in Arabic; the BodhiProtocol footer link removed from the UI (credit kept here and in LICENSE).
 11. Storage keys renamed (azm_*), so data from the original app is not shared.
+
+خط الواجهة: Readex Pro — SIL Open Font License 1.1 (انظر OFL-ReadexPro.txt).
